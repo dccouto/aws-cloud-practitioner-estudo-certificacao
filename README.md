@@ -29,38 +29,37 @@ Linha de comando (console), GUI (Site da AWS) e SDK
 ### Free tier
 
 * Novos clientes da AWS podem começar gratuitamente com o Nível Gratuito da AWS.
-Receba US$ 100 em créditos ao se cadastrar e ganhe até mais US$ 100 conforme explora os principais serviços da plataforma.
-Você pode testar os serviços da AWS por até 6 meses com o plano gratuito, sem custo ou compromisso.
-Não haverá cobrança, a menos que opte pelo plano pago, que oferece escalabilidade para suas operações e acesso completo a mais de 150 serviços da AWS.
+**Regra vigente para novas contas (dezembro/2026):** o plano gratuito oferece até **US$ 200 em créditos**: US$ 100 na inscrição e até US$ 100 adicionais conforme o uso de serviços elegíveis. O plano gratuito dura até 6 meses ou até o esgotamento dos créditos, o que ocorrer primeiro. O acesso a serviços é limitado; para continuar usando a conta e acessar todos os serviços, é necessário migrar para o plano pago. Existem também ofertas gratuitas permanentes com limites específicos. Confira as condições atuais antes de criar a conta.
   [Saiba mais no site oficial da AWS](https://aws.amazon.com/pt/free/)
-
+  
 ### Qual a diferença entre Master Account e Root Account?
-Master Account é a primeira conta criada na AWS e Root Account é o usuário dono de uma AWS Account.
+**Root user** é a identidade com acesso irrestrito criada quando uma conta AWS é aberta; não é uma conta separada. Em AWS Organizations, a antiga expressão *Master Account* foi substituída por **Management Account (conta de gerenciamento)**: é a conta que cria e administra a organização e consolida a cobrança. As demais são *Member Accounts*.
 
 ## Conceitos básicos da nuvem
 
 ### O que é o EC2?
-O elestic compute cloud são as máquinas virtuais dentro de um host(servidor) compartilhado.
+O elestic compute cloud oferece capacidade computacional redimensionável na nuvem, normalmente na forma de instâncias de máquinas virtuais. O cliente escolhe tipo de instância, sistema operacional, armazenamento e configurações de rede.
 
 ### O que é o EC2 Auto Scaling?
-é o serviço que aumenta ou reduz a escala horizontal das máquinas de acordo com a quantidade de demanda de uso.
+É o serviço que ajusta automaticamente a quantidade de instâncias EC2 de acordo com políticas, métricas ou programação. O objetivo é manter capacidade adequada, melhorar disponibilidade e controlar custos.
 
 ### O que é Instâncias spot?
 é o leilão de máquinas que estão ociosas na aws, o desconto chega a 90%, mas você pode perder a qualquer instante o uso dessas máquinas.
 
 ### O que é o Elastic Load Balance (ELB)?
-é o serviço que distribui automaticamente o tráfego entre vários  recursos, como instâncias do Amazon EC2. Ele é execudado no nível de região é escalado automaticamente, antes de enviar ele faz um healf check pra verificar se a máquina destino está up. Embora o Elastic Load Balancing e o Amazon EC2 Auto Scaling sejam serviços separados, eles trabalham juntos para que os aplicativos executados no Amazon EC2 possam fornecer alto desempenho e disponibilidade.
-__Ele faz o balanceamento dentro da mesma Região entre AZs__. Com isso ele força a __Alta disponibilidade__.
+É o serviço que distribui tráfego de entrada entre destinos, como instâncias EC2, contêineres e endereços IP. Realiza verificações de integridade (*health checks*) e encaminha tráfego para destinos saudáveis. O balanceador pode distribuir tráfego entre múltiplas AZs, conforme sua configuração. ELB e EC2 Auto Scaling são serviços distintos que podem trabalhar juntos para aumentar disponibilidade e elasticidade; o ELB, sozinho, não garante alta disponibilidade se a arquitetura tiver apenas um destino ou uma AZ.
 
 ### Quais são os tipos de Load Balance (ELB)?
-* Tem o Application Load Balancer -> funciona na camada 7 (http e https)
-* Tem o Network Load Balancer -> funciona na camada 4 (tcp nível de rede)
+* **Application Load Balancer (ALB):** camada 7; ideal para HTTP/HTTPS e roteamento por host, caminho ou cabeçalhos.
+* **Network Load Balancer (NLB):** camada 4; para TCP, UDP e TLS, com alta performance e suporte a IP estático.
+* **Gateway Load Balancer (GWLB):** distribui tráfego para appliances virtuais de rede e segurança.
+* **Classic Load Balancer (CLB):** geração anterior, camadas 4 e 7; importante reconhecer o nome, mas prefira os tipos atuais em novos projetos.
 
 ### O que é o AMI?
 O amazon machine image é a imagem do sistema operacional e seus softwares(se instalado na imagem)
 
 ### O que é o Virtual Private Cloud - VPC
-Rede virtual privada(vpn) na nuvem, que pode ser feito sub-redes públicas e privadas.
+Rede virtual isolada logicamente na AWS, na qual você define intervalos IP, sub-redes, tabelas de rotas e controles de rede. Uma VPC pode ter sub-redes públicas e privadas. **VPC não é sinônimo de VPN**.
 
 ### O que é o Gateway da Internet?
 Um gateway da internet é uma conexão entre uma VPC e a internet.
@@ -69,7 +68,7 @@ Um gateway da internet é uma conexão entre uma VPC e a internet.
 É uma conexão física(fibra) exclusiva, dedicada e privada conectada do seu servidor a AWS.
 
 ### O que é o grupo de segurança (Security Group)?
-É o ip tables, um __firewall__ da rede. Por padrão nenhum tráfego de entrada é permitido e to tráfego de saída é permitido. No grupo de segurança podemos apenas dar "Permissão", não possui regra de "Negação".
+É um firewall virtual **stateful** associado a instâncias/recursos. Regras de entrada e saída controlam o tráfego permitido. Security Groups aceitam regras de permissão; não possuem regras explícitas de negação. O comportamento padrão depende de como o grupo foi criado: o grupo padrão permite comunicação entre recursos associados e, em geral, permite saída; um grupo novo não permite entrada até que regras sejam adicionadas.
 
 ### O que é o Route53?
 É o serviço de dns da aws.
@@ -113,7 +112,7 @@ Com o AWS Fargate, você não precisa provisionar ou gerenciar servidores. O AWS
 ## Armazenamento
 
 ### O que é o EBS?
-O elastic block store é o disco(HD) para as máquinas virtuais(EC2), não estão vinculados dentro da instância do EC2, então se encerrar uma instância do EC2, os dados no "HD" do EBS permanecem inalterados. Uma caracteristica é que ele não é dimensionável, caso ele esgote o tamanho terá que criar um outro. A AWS fornece a opção de backup incremental denominada Snapshot. OBS: O EC2 e o EBS PRECISAM estar dentro da MESMA AZ.
+É um armazenamento em blocos persistente usado principalmente por instâncias EC2. Um volume EBS fica em uma AZ e, em regra, só pode ser anexado a instâncias na mesma AZ. Os dados podem persistir após a interrupção ou encerramento da instância, conforme a configuração de exclusão do volume. É possível aumentar o tamanho e ajustar certos atributos de volumes, sem precisar necessariamente criar outro disco. Snapshots são backups incrementais armazenados pela AWS.
 
 ### O que é o EFS?
 É um sistema de arquivos escalável usado com os serviços de nuvem AWS e recursos locais. À medida que você adiciona e remove arquivos, o Amazon EFS expande e retrai automaticamente. Ele pode dimensionar sob demanda para petabytes sem interromper os aplicativos. 
@@ -129,15 +128,18 @@ O __Amazon EFS__ é um serviço regional. Ele armazena dados em _várias_ Zonas 
 São "HDs" vinculados diretamente na instancia do EC2 em execução, se a instância for encerrada, os dados são perdidos.
 
 ### O que é o S3?
-O simple storage service é o armazenamento para objetos (como se fosse um dropbox), tamanho máximo de um unico objeto é de 5TB
+O simple storage service é o armazenamento para objetos (como se fosse um dropbox), tamanho máximo de um unico objeto é de 50TB
 
 ### Quais são os tipos de armazenamentos do S3?
-* Glacier Deep Archive(muito frio) -> baixíssimo pra longo prazo (7 a 10 anos) mas tempo mínimo de 180 dias e até 12h para recuperar o arquivo.
-* Glacier(frio) -> baixo custo e até 3h a 5h para recuperar o arquivo tempo mínimo de permanência de 90 dias. Há também o __Instant Retrieval__(recupera o arquivo em segundos, mas custa caro quando isso é necessário)
-* S3 Standard Infrequent Access - IA (frio) -> Custo na hora de recuperar o objeto, indicado pra dados acessado com pouca frequência.
-* S3 One Zone - IA (quente) -> Uma unica zona de disponibilidade e custa 20% menos que o standart.
-* S3 Standart (quente) -> 3 zonas de disponibilidade ou mais
-* S3 Intelligente - tiering (é mais uma funcionalidade do que camada) -> 3 ou mais zonas de disponibilidades e Move automaticamente o objeto entre as clases com base no padrão de acesso.
+* **S3 Standard:** uso frequente; projetado para múltiplas AZs.
+* **S3 Intelligent-Tiering:** move automaticamente objetos entre níveis de acesso conforme o padrão observado; indicado quando o padrão é desconhecido ou muda. Há cobrança de monitoramento/automação por objeto; não há taxa de recuperação nos níveis de acesso frequente e infrequente.
+* **S3 Standard-IA:** acesso infrequente, com cobrança por recuperação; múltiplas AZs; permanência mínima de 30 dias.
+* **S3 One Zone-IA:** acesso infrequente, armazenado em uma única AZ; menor resiliência; permanência mínima de 30 dias.
+* **S3 Glacier Instant Retrieval:** arquivamento com acesso em milissegundos; permanência mínima de 90 dias.
+* **S3 Glacier Flexible Retrieval:** arquivamento; recuperação expressa normalmente em 1–5 minutos, padrão em 3–5 horas e em massa em 5–12 horas; permanência mínima de 90 dias.
+* **S3 Glacier Deep Archive:** arquivamento de longo prazo; recuperação padrão em até 12 horas e em massa em até 48 horas; permanência mínima de 180 dias.
+
+Atenção: os tempos são típicos, não garantias universais. Classes Glacier que exigem restauração não oferecem acesso imediato ao objeto.
 
 ## Banco de Dados
 
@@ -187,8 +189,8 @@ O Elastic Beanstalk é feito para provisionar infraestrutura para aplicações W
 ## Segurança
 
 ### Quais os conceitos de resposabilidade compartilhada?
-O Usuário é responsável pela segurnaca __na__ nuvem.
-A AWS é responsável pela segurnaca __da__ nuvem.
+A AWS é responsável pela **segurança da nuvem** (infraestrutura física, hardware, software e rede que executam os serviços). 
+O cliente é responsável pela **segurança na nuvem**, conforme o serviço utilizado: dados, identidades, permissões, configurações e, em serviços como EC2, sistema operacional e aplicações.
 ![image](https://user-images.githubusercontent.com/53017748/171906239-338c4e21-a287-44a8-993c-577f7bfb5db9.png)
 
 
@@ -199,13 +201,12 @@ A AWS é responsável pela segurnaca __da__ nuvem.
 * Preencha  os dados de contato para "Cobranças", "Operações" e "Segurança";
 
 ### O que é o IAM?
-O Identity and Access Management é o controle com segurança de acesso, nele você diz quem vai acessar o quê. 
-Pelo AIM você cria e gerencia usuários, policy e roles.
+O AWS Identity and Access Management (IAM) controla autenticação e autorização: define quem pode acessar quais recursos e quais ações pode executar. Permite gerenciar usuários, grupos, roles e policies. Para acesso centralizado de pessoas em múltiplas contas, a AWS recomenda também o IAM Identity Center.
 
 ### Qual a diferença entre role e policy?
-* A __role__ é a autorização de serviço para serviço.Ela não é associada a usuários ou grupo, É simplesmente uma regra que diz que um __serviço A pode acessar os recursos do serviço B__.
-* A __policy__ é a autorização entre grupo de usuário para serviço. Policy não é para usuário e sim para grupo, ela restringe o uso de SERVIÇO.
-Exemplo de policy de serviço: O grupo de usuários não podem acessar os serviços de Lambda. 
+* **Role (função):** identidade que pode ser assumida por usuários, aplicações ou serviços. Ao assumir uma role, a entidade recebe credenciais temporárias e as permissões associadas à role. Não é exclusiva para comunicação entre serviços.
+* **Policy (política):** documento JSON que define permissões (ações, recursos e, opcionalmente, condições). Pode ser associada a usuários, grupos e roles (políticas baseadas em identidade) ou diretamente a recursos (políticas baseadas em recursos).
+* **IAM Group:** agrupa usuários para facilitar a atribuição de permissões; não é uma identidade que pode ser assumida. 
 
 ### Quais são as boas práticas de segurança?
 Excluir chaves de acesso do usuário root, criar um usuário do IAM, conceder acesso de administrador e usar as credenciais do IAM para interagir com a AWS, habilitar o MFA(Autenticador de 2 fatores).
@@ -249,10 +250,14 @@ O AWS Trusted Advisor é um serviço que fornece orientação para ajudá-lo a r
 ## Suporte e Definição de Preços
 
 ### Quais são os Planos de Suporte?
-* Básico (grátis)-> Atendimento ao cliente, fóruns de suporte, Verificações de integridade de serviços.
-* Desenvolvedor ($29/mês)-> tudo do basico + Orientação sobre melhores práticas, Ferramentas de diagnóstico do cliente, suporte à arquitetura básica, um contato primário para abrir chamados (case) de suporte com SLA de 12h para sistemas que não está em produção e 24h para suporte geral.
-* Business (+-$100/mês)-> tudo do DEV + Orientação sobre arquitetura de aplicações, IAM para controlar o acesso de indivíduos ao AWS Support, AWS Trusted Advisor completo, Uma API para interagir com o Support Center e o Trusted Advisor, Suporte a Softwares de terceiro e SLA de 1h.
-* Empresarial (inicial de $15,000/mês)-> tudo do Business + Orientações sobre arquitetura de aplicações, Gerenciamento de eventos de infraestrutura, Gerente técnico da conta, Encaminhamento de casos prioritário, Analises empresariais de gerenciamento. SLA de 15 minutos para carga de trabalho crítica.
+Os nomes, benefícios e preços dos planos mudam. Em dezembro de 2026, a página oficial apresenta:
+
+* **Basic Support:** incluído para todos os clientes; acesso a recursos de autoatendimento, documentação, fóruns e verificações básicas de integridade.
+* **Business Support+:** plano premium para workloads de produção, com suporte técnico e tempos de resposta aprimorados. Preço mínimo divulgado: US$ 29 por mês por conta ou percentual das cobranças mensais, o que for maior.
+* **Enterprise Support:** suporte empresarial com orientação proativa e tempos de resposta mais rápidos. Preço mínimo divulgado: US$ 5.000 por mês ou percentual das cobranças, o que for maior.
+* **Unified Operations:** nível premium avançado, com preço mínimo divulgado de US$ 50.000 por mês.
+
+A antiga tabela com planos Developer, Business e Enterprise (e valores fixos antigos) está desatualizada. Consulte a página oficial antes da prova, pois preços, nomes e condições podem mudar
 
 ### O que é um Suporte Case?
 É uma chamado ao time de suporte. Todos os chamado são denominados Case.
@@ -296,12 +301,13 @@ O AWS Cost Explorer inclui um relatório básico dos custos e do uso dos cinco p
 São dicas separado e pilares (*Excelencia operacional, Segurança, Confiabilidade, Performance, Otimização de custo*) para melhorar seu ambiente da aws.
 Pode-se fazer uma Tag (Milestone) para marcar e medir pontos a partir que for evoluindo e melhorando a arquitetura. O Milestone é importante para acompanhar as evoluções da arquitetura a medida que vai respondendo o "formulário" do well-architected. É possível também gerar um relatório bem detalhado do momento atual.
 
-### Quais são os cinco pilares da estrutura?
+### Quais são os seis pilares da estrutura?
 * Excelência Operacional
 * Segurança
 * Confiabilidade
 * Eficiência de performance
 * Otimização de custo
+* Sustentabilidade
 
 ## Migração e Inovação
 
@@ -318,5 +324,36 @@ A AWS Snow Family consiste nos serviços __AWS Snowcone__(Capacidade de 8TB), __
 É um serviço de business intelligence (BI) em escala de nuvem que você pode usar para fornecer easy-to-understandinsights para as pessoas com quem você trabalha, onde quer que estejam. Tipo um power BI
 
 # Preparação para a prova
+### Formato e distribuição oficial do exame CLF-C02
+
+* 65 questões no total: 50 pontuadas e 15 não pontuadas (não identificadas).
+* Tipos: múltipla escolha e múltipla resposta.
+* Nota de aprovação: 700 em uma escala de 100 a 1.000.
+* Os pesos oficiais são: Conceitos da nuvem (24%); Segurança e conformidade (30%); Tecnologia e serviços da nuvem (34%); Cobrança, preços e suporte (12%).
+
+Atenção: a imagem de distribuição abaixo pode refletir uma versão antiga do exame. Use os percentuais acima, conforme o guia oficial CLF-C02.
+
+### Outros ajustes importantes para estudar
+
+* **EC2 e cobrança:** On-Demand não exige compromisso; Savings Plans oferecem desconto mediante compromisso de gasto/uso por 1 ou 3 anos; Reserved Instances são compromissos de 1 ou 3 anos para configurações/uso elegíveis; Spot usa capacidade ociosa e pode ser interrompida.
+* **EBS x EFS x S3:** EBS = bloco para volumes/instâncias; EFS = sistema de arquivos compartilhado gerenciado, principalmente para Linux; S3 = armazenamento de objetos.
+* **SNS x SQS:** SNS é publicação/assinatura e distribuição de mensagens para vários assinantes; SQS é fila para desacoplar componentes e permitir que consumidores processem mensagens.
+* **CloudWatch x CloudTrail:** CloudWatch monitora métricas, logs, eventos e alarmes; CloudTrail registra atividades e chamadas de API na conta.
+* **Security Group x Network ACL:** Security Group é stateful e associado a interfaces/recursos; Network ACL é stateless e atua no nível da sub-rede, com regras de permitir e negar.
+* **Direct Connect x VPN:** Direct Connect fornece conectividade dedicada; VPN Site-to-Site usa túneis IPsec. Direct Connect, por si só, não garante criptografia.
+* **CloudFront x Route 53:** CloudFront é CDN; Route 53 é DNS e registro/roteamento de domínios.
+* **AWS Artifact:** portal para acessar relatórios e documentos de conformidade da AWS e determinados contratos.
+* **AWS Budgets x Cost Explorer:** Budgets define orçamentos e alertas; Cost Explorer analisa custos e uso históricos e permite previsões.
+* **CloudFormation x Elastic Beanstalk:** CloudFormation provisiona infraestrutura como código; Elastic Beanstalk facilita implantação e gerenciamento de aplicações, provisionando recursos subjacentes.
+
+### Fontes oficiais para conferir antes da prova
+
+* Guia do exame CLF-C02: https://docs.aws.amazon.com/pt_br/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html
+* AWS Free Tier: https://aws.amazon.com/pt/free/
+* Planos e preços do AWS Support: https://aws.amazon.com/pt/premiumsupport/pricing/
+* Classes de armazenamento S3: https://docs.aws.amazon.com/pt_br/AmazonS3/latest/userguide/storage-class-intro.html
+* AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/userguide/waf.html
+
 ### Divisão de perguntas
 ![image](https://user-images.githubusercontent.com/53017748/179562013-35c6d771-cb11-4d3d-89c0-f15dba44878b.png)
+
